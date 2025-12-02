@@ -1,0 +1,728 @@
+openapi: 3.0.0
+info:
+  version: '1.0.0'
+  title: 'My Blog Api'
+  description: 'This is my first api which is created professionally.This blog api application allows user to create articles,post them and retrive them for wchich required authentication'
+
+  contact:
+    name: Shakib
+    url: www.shakib.org
+    email: support@shakib.com
+  termsOfService: www.example.com/terms
+  license:
+    name: apache2.0
+    url: www.apache.com
+tags: 
+ - name: Auth
+   description: Authentication Endpoint (private)
+ - name: Articles
+   description: Articles Endpoint (public + private)
+ - name: Comment
+   description: Comment Endpoint (private)
+ - name: User
+   description: User Endpoint (admin only)
+servers:
+  # Added by API Auto Mocking Plugin
+
+  - description: Development
+    url: http://localhost:4000/api/v1
+    
+    
+paths: 
+ '/auth/signup':
+  post:
+   description: Create a new account
+   tags: [Auth]
+   requestBody:
+     content: 
+      'application/json': 
+       schema: 
+        type: object
+        properties:
+         name:
+          type: string
+          example: Shakib
+         email: 
+          type: string
+          format: email
+          example: shakib@gmail.com
+         password: 
+          type: string
+          format: password
+          example: Shakib12@08
+        required: [name,email,password]
+   responses:
+    '201': 
+      description: Signup Successfully
+      content:
+       'application/json': 
+        schema:
+         type: object
+         properties: 
+          code: 
+           type: integer
+           format: int32
+           example: 201
+          message: 
+           type: string
+           example: User created Successfully
+          data: 
+           type: object
+           properties:
+            access_token: 
+             type: string
+             example: asgykrg@23.jordhydfhrf-23.jlutchrfhy$35654
+          links: 
+           type: object
+           properties:
+            self: 
+             type: string
+             example: '/auth/signup'
+            signin:
+             type: string
+             example: '/auth/signin'
+    '400': 
+      $ref: '#/components/responses/400'
+ '/auth/signin':
+    post:
+     tags: [Auth]
+     description: Login to the account
+     requestBody:
+       content:
+         'application/json':
+           schema:
+             type: object
+             properties:
+               email:
+                type: string
+                format: email
+                example: shakib@gmail.com
+               password:
+                type: string
+                format: password
+                example: Shakib1268
+             required: [email,password]
+     responses: 
+        '200':
+          description: Login successfully
+          content:
+           'application/json':
+             schema:
+              type: object
+              properties:
+               code:
+                type: integer
+                format: int32
+                example: 200
+               message: 
+                type: string
+                example: Login successfully
+               data:
+                type: object
+                properties:
+                 access_token:
+                  type: string
+                  example: 'afuhfwg#16.coahiwho%4792a.12gjuelsgyk'
+               links:
+                type: object
+                properties: 
+                 self:
+                  type: string
+                  example: '/auth/signin'
+        '400':
+          $ref: '#/components/responses/400'
+ '/articles':
+   get:
+
+    tags: [Articles]
+    description: Retrive all Articles
+    parameters:
+     - $ref: '#/components/parameters/pageParam'
+     - $ref: '#/components/parameters/limitParam'
+     - $ref: '#/components/parameters/sortTypeParam'
+     - $ref: '#/components/parameters/sortByParam'
+     - $ref: '#/components/parameters/searchParam'
+    responses:
+     '200':
+       description: Return a list of  articles
+       content:
+        'application/json':
+          
+          schema:
+           type: object
+           properties:
+            code:
+              type: integer
+              format: int32
+              example: 200
+            data:
+              type: array
+              items:
+                allOf:
+                 - type: object
+                   properties:
+                    id:
+                      type: integer
+                      format: int32
+                      example: 2
+                    title:
+                      type: string
+                      example: First articles
+                    cover:
+                      type: string
+                      format: url
+                      example: 'http://s3.aws.com/blog-api/nose.jpg'
+                    author:
+                      $ref: '#/components/schemas/AuthorDTO'
+                    links:
+                     type: string
+                     example: '/articles/2'
+                    status:
+                     type: string
+                     enum: ['draft','published']
+                     example: draft
+                   required:
+                      - id
+                      - title
+                      - author
+                 - $ref: '#/components/schemas/Timestamp'
+            pagination:
+             $ref: '#/components/schemas/Pagination'
+            links: 
+             type: object
+             properties:
+               self:
+                 type: string
+                 format: url
+                 example: '/articles?page=2&limit=10'
+               next:
+                 type: string
+                 format: url
+                 example: '/articles?page=3&limit=10'
+               prev:
+                 type: string
+                 format: url
+                 example: '/articles?page=1&limit=10'
+     '400':
+       $ref: '#/components/responses/400'
+     '500':
+       $ref: '#/components/responses/500'
+   post:
+     security:
+      - bearerAuth: []
+     tags: [Articles]
+     description: Create new Article
+     requestBody:
+      content:
+       'application/json':
+         schema:
+          type: object
+          properties:
+           title:
+            type: string
+            example: First Articles
+           body:
+            type: string
+            format: text
+            example: this is,my first articles in my life
+           cover:
+            type: string
+            format: url
+            example: http://s3.aws.com/blogapi/node.jpeg
+          required: [title,body]
+     responses:
+      '201':
+        description: successfully created a new article
+        content: 
+         'application/json':
+           schema:
+            type: object
+            properties:
+             code:
+              type: integer
+              format: int32
+              example: 201
+             data:
+              $ref: '#/components/schemas/Article'
+             links:
+              type: object
+              properties:
+               self:
+                type: string
+                example: '/articles/1'
+               author:
+                type: string
+                example: '/atricles/1/author'
+               comment:
+                type: string
+                example: '/articles/1/comments'
+      '400':
+       $ref: '#/components/responses/400'
+      '401':
+       $ref: '#/components/responses/401'
+      '500':
+       $ref: '#/components/responses/500'
+ '/articles/{id}':
+   get:
+    tags: [Articles]
+    description: Fetch  single article
+    parameters:
+     - in: path
+       name: id
+       required: true
+       description: Article ID
+       schema:
+        type: integer
+        format: int32
+        example: 1
+     - in: query
+       name: expand
+       description: expand author and comment
+       schema:
+        type: string
+        example: 'author,comment'
+    responses:
+      '200':
+        description: Single item viwed
+        content:
+         'application/json':
+           schema:
+             type: object
+             properties:
+              code:
+               type: integer
+               format: int32
+               example: 200
+              data:
+               allOf:
+                - $ref: '#/components/schemas/Article'
+                - type: object
+                  properties:
+                    author:
+                      $ref: '#/components/schemas/AuthorDTO'
+                - type: object
+                  properties:
+                   comments:
+                    type: array
+                    items:
+                     $ref: '#/components/schemas/Comment'
+              links:
+               type: object
+               properties:
+                self:
+                 type: string
+                 example: '/articles/1'
+                author:
+                 type: string
+                 example: '/articles/1/authors'
+                comments:
+                 type: string
+                 example: '/articles/1/comments'
+              
+      '400':
+        $ref: '#/components/responses/400'
+      '404':
+        $ref: '#/components/responses/404'
+      '500':
+        $ref: '#/components/responses/500'
+   put:
+    security: 
+      - bearerAuth: []
+    tags: [Articles]
+    description: create o update article
+    parameters:
+     - $ref: '#/components/parameters/idPathParam'
+    requestBody:
+     content:
+      'application/json':
+        schema:
+         type: object
+         properties:
+          id: 
+           type: integer
+           format: int32
+           example: 1
+          title:
+           type: string
+           example: this is my first Article
+          body: 
+           type: string
+           format: text
+           example: this is my first my article which is updated for very second time
+          cover:
+           type: string
+           format: url
+           example: 'http://www..s2.aws.com/blogapi/next.jpeg'
+         required: [title,cover]
+    responses:
+     '200':
+       description: Successfully Updated
+       content: 
+        'application/json':
+          schema:
+           $ref: '#/components/schemas/ArticleUpdatedDTO'
+           
+     '201':
+       description: Successfully Created
+       content: 
+        'application/json':
+          schema:
+           $ref: '#/components/schemas/ArticleCreatedDTO'
+     '400':
+      $ref: '#/components/responses/400'
+     '401':
+      $ref: '#/components/responses/401'
+     '500': 
+      $ref: '#/components/responses/500'
+   patch:
+    security:
+     - bearerAuth: []
+    tags: [Articles]
+    description: Partially updated a article
+    parameters:
+    - $ref: '#/components/parameters/idPathParam'
+    requestBody:
+      content:
+        'application/json':
+          schema:
+           type: object
+           properties:
+            title:
+             type: string
+             example: Article Title changed
+            body:
+             type: string
+             format: text
+             example: I have changed my previous title of article
+            cover:
+             type: string
+             format: url
+             example: 'www.s2.aws.com/blogapi/changed.jpeg'
+    responses:
+           '200':
+            description: Successfully updated the articles
+            content:
+             'application/json':
+               schema:
+                $ref: '#/components/schemas/ArticleUpdatedDTO'
+           '400':
+             $ref: '#/components/responses/400'
+           '401':
+             $ref: '#/components/responses/401'
+           '404':
+             $ref: '#/components/responses/404'
+           '500':
+             $ref: '#/components/responses/500'
+   delete:
+    security:
+     - bearerAuth: []
+    description: delete Article
+    tags: [Articles]
+    parameters:
+    - $ref: '#/components/parameters/idPathParam'
+    responses:
+     '204':
+       description: Delete article Successfully
+     '400':
+      $ref: '#/components/responses/400'
+     '404':
+      $ref: '#/components/responses/404'
+     '500':
+      $ref: '#/components/responses/500'
+          
+components:
+ securitySchemes:
+   bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+ schemas:
+  Article:
+   allOf:
+    - type: object
+      properties:
+         id:
+          type: integer
+          format: int32
+          example: 1
+         title:
+          type: string
+          example: First Article
+         body:
+          type: string
+          format: text
+          example: this is my first article which i created
+         cover:
+          type: string
+          format: url
+          example: http://www.s3.aws.com/blogapi/node.jpeg
+         status:
+          type: string
+          enum: [draft,published]
+          example: draft
+      required:
+       - id
+       - title
+       - body
+       - status
+    - $ref: '#/components/schemas/Timestamp'
+  ArticleCreatedDTO:
+   type: object
+   properties:
+    code:
+      type: integer
+      format: int32
+      example: 201
+    message:
+      type: string
+      example: Article created successfully
+    data:
+     $ref: '#/components/schemas/Article'
+    links:
+      type: object
+      properties:
+       self:
+        type: string
+        example: '/articles/1'
+  ArticleUpdatedDTO:
+   type: object
+   properties:
+    code:
+     type: integer
+     format: int32
+     example: 200
+    message:
+      type: string
+      example: Article updated successfully
+    data:
+     $ref: '#/components/schemas/Article'
+    link:
+     type: object
+     properties:
+      self: 
+       type: string
+       example: '/article/1'
+     
+  Comment:
+   allOf:
+    - type: object
+      properties:
+       id: 
+        type: integer
+        format: int32
+        example: 1
+       body:
+        type: string
+        format: text
+        example: This is the body of comment
+       status:
+        type: string
+        enum: [private,public]
+        example: public
+       authorId:
+        type: integer
+        format: int32
+        example: 1
+       articleId:
+        type: integer
+        format: int32
+        example: 1
+      required: 
+       - id
+       - body
+       - status
+       - authorId
+       - articleId
+    - $ref: '#/components/schemas/Timestamp'
+        
+        
+  Timestamp:
+   type: object
+   properties:
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+   required: [createdAt,updatedAt]
+  AuthorDTO:
+   type: object
+   properties:
+    id:
+     type: integer
+     format: int32
+     example: 1
+    name:
+     type: string
+     example: 'Shaiful Islam Shakib'
+  Pagination:
+   type: object
+   properties:
+    page:
+     type: integer
+     format: int32
+     example: 2
+    limit:
+     type: integer
+     format: int32
+     example: 10
+    prev:
+     type: integer
+     format: int32
+     example: 1
+    next:
+     type: integer
+     format: int32
+     example: 3
+    totalPage: 
+     type: integer
+     format: int32
+     example: 5
+    totalItem:
+     type: integer
+     format: int32
+     example: 50
+   required:
+    - page
+    - limit
+    - totalPage
+    - totalItem
+  Schema:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int64
+      
+ responses: 
+  '400':
+   description: Bad Request
+   content:
+     'application/json': 
+      schema:
+        type: object
+        properties:
+          code: 
+           type: integer
+           format: int32
+           example: 400
+          error:
+           type: string
+           example: Bad request
+          data:
+           type: array
+           items:
+            type: object
+            properties:
+             field:
+              type: string
+              example: email
+             message:
+              type: string
+              example: Email is not valid
+             in:
+              type: string
+              enum: [query,body]
+              example: body
+  '500':
+    description: Server Error
+    content:
+     'application/json':
+       schema:
+        type: object
+        properties:
+         code:
+          type: integer
+          format: int32
+          example: 500
+         error:
+          type: string
+          example: Internal server error
+         message: 
+          type: string
+          example: 'We are sorry for inconvenience.Please try again later'
+  '401':
+   description: Unauthorized
+   content:
+    'application/json':
+      schema:
+       type: object
+       properties:
+        code:
+         type: integer
+         format: int32
+         example: 401
+        error:
+          type: string
+          example: Unauthorized
+        message:
+         type: string
+         example: You have not permission to access
+  '404':
+    description: Content not found
+    content:
+     'application/json':
+       schema:
+        type: object
+        properties:
+         code:
+          type: integer
+          format: int32
+          example: 404
+         error: 
+          type: string
+          example: Not Found
+         message:
+          type: string
+          example: Content not found
+          
+               
+ parameters:
+   pageParam:
+    in: query
+    name: page
+    description: current page number
+    schema:
+     type: integer
+     format: int32
+     example: 2
+   limitParam:
+    in: query
+    name: limit
+    description: maximum item to be returned
+    schema:
+     type: integer
+     format: int32
+     example: 10
+   sortTypeParam:
+    in: query
+    name: sort_type
+    description: type of sort (asc & dsc)
+    schema:
+     type: string
+     enum: [asc,dsc]
+     example: dsc
+   sortByParam:
+    in: query
+    name: sort_by
+    description: sort key
+    schema:
+     type: string
+     example: updatedAt
+   searchParam:
+    in: query
+    name: search
+    description: search term
+    schema:
+     type: string
+     example: title
+   idPathParam: 
+     in: path
+     name: id
+     description: item id
+     required: true
+     schema:
+      type: integer
+      format: int32
+      example: 1
